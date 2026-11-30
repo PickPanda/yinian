@@ -1,0 +1,234 @@
+{
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnusedVariables": "warn",
+        "useExhaustiveDependencies": "off",
+        "useHookAtTopLevel": "error",
+        "useImportExtensions": "off"
+      },
+      "a11y": {
+        "useKeyWithClickEvents": "off",
+        "noStaticElementInteractions": "off",
+        "noLabelWithoutControl": "off"
+      },
+      "suspicious": {
+        "noConsole": "warn",
+        "noDebugger": "error",
+        "noExplicitAny": "warn",
+        "noArrayIndexKey": "warn"
+      },
+      "style": {
+        "useImportType": "error",
+        "useExportType": "error",
+        "useConst": "error",
+        "useSelfClosingElements": "error",
+        "noDefaultExport": "off",
+        "noParameterAssign": "error"
+      },
+      "complexity": {
+        "noForEach": "off",
+        "noBannedTypes": "error",
+        "noUselessFragments": "error",
+        "useOptionalChain": "error",
+        "useLiteralKeys": "error"
+      },
+      "nursery": {
+        "useSortedClasses": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/**/*.ts", "apps/**/*.tsx", "apps/**/*.js", "apps/**/*.jsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["big.js"],
+                    "message": "禁止直接依赖 big.js，请统一通过 @msx/numeric 提供的能力进行计算。"
+                  },
+                  {
+                    "group": [
+                      "**/shell/src/**",
+                      "**/capabilities/src/**",
+                      "**/packages/*/src/**",
+                      "**/apps/*/src/**"
+                    ],
+                    "message": "apps 层必须通过包导出引用其他 workspace 代码，不能直接深入其他 workspace 的源码目录。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["shell/**/*.ts", "shell/**/*.tsx", "shell/**/*.js", "shell/**/*.jsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["big.js"],
+                    "message": "禁止直接依赖 big.js，请统一通过 @msx/numeric 提供的能力进行计算。"
+                  },
+                  {
+                    "group": ["@msx/trade", "@msx/trade/**"],
+                    "message": "shell 层位于 apps 层之下，不能反向依赖 apps 层代码。请将共享代码下沉，而不是在 shell 层中引用 app 代码。"
+                  },
+                  {
+                    "group": ["**/apps/*/src/**", "**/capabilities/src/**", "**/packages/*/src/**"],
+                    "message": "跨 workspace 引用必须通过包导出完成，不能直接引用其他 workspace 的源码目录。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "capabilities/**/*.ts",
+        "capabilities/**/*.tsx",
+        "capabilities/**/*.js",
+        "capabilities/**/*.jsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["big.js"],
+                    "message": "禁止直接依赖 big.js，请统一通过 @msx/numeric 提供的能力进行计算。"
+                  },
+                  {
+                    "group": ["@msx/trade", "@msx/trade/**", "@msx/shell", "@msx/shell/**"],
+                    "message": "capabilities 层必须保持在 apps 层和 shell 层之下，不能反向依赖上层。请下沉共享抽象，或由上层注入依赖。"
+                  },
+                  {
+                    "group": ["**/apps/*/src/**", "**/shell/src/**", "**/packages/*/src/**"],
+                    "message": "跨 workspace 引用必须通过包导出完成，不能直接引用其他 workspace 的源码目录。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/**/*.ts",
+        "packages/**/*.tsx",
+        "packages/**/*.js",
+        "packages/**/*.jsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["big.js"],
+                    "message": "禁止直接依赖 big.js，请统一通过 @msx/numeric 提供的能力进行计算。"
+                  },
+                  {
+                    "group": [
+                      "@msx/trade",
+                      "@msx/trade/**",
+                      "@msx/shell",
+                      "@msx/shell/**",
+                      "@msx/capabilities",
+                      "@msx/capabilities/**"
+                    ],
+                    "message": "packages 层是最底层，不能依赖 apps 层、shell 层或 capabilities 层。"
+                  },
+                  {
+                    "group": [
+                      "**/apps/*/src/**",
+                      "**/shell/src/**",
+                      "**/capabilities/src/**",
+                      "**/packages/*/src/**"
+                    ],
+                    "message": "跨 workspace 引用必须通过包导出完成，不能直接引用其他 workspace 的源码目录。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/numeric/**/*.ts",
+        "packages/numeric/**/*.tsx",
+        "packages/numeric/**/*.js",
+        "packages/numeric/**/*.jsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "asNeeded",
+      "trailingCommas": "all",
+      "arrowParentheses": "always",
+      "bracketSpacing": true,
+      "bracketSameLine": false
+    }
+  },
+  "json": {
+    "formatter": {
+      "enabled": true,
+      "trailingCommas": "none"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    },
+    "formatter": {
+      "enabled": true
+    }
+  }
+}

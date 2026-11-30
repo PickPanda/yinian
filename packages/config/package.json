@@ -1,0 +1,24 @@
+{
+  "name": "@yinian/config",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MSX Config",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    "./biome/base": "./biome/base.json",
+    "./tsconfig/base": "./tsconfig/base.json",
+    "./tsconfig/react": "./tsconfig/react.json",
+    "./tsconfig/node": "./tsconfig/node.json",
+    "./vite": "./vite/index.ts"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.2.4",
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  },
+  "devDependencies": {
+    "@tanstack/devtools-vite": "0.8.1"
+  }
+}

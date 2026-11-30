@@ -1,0 +1,16 @@
+{
+  "name": "@workflow/cli",
+  "version": "0.0.1",
+  "type": "module",
+  "bin": {
+    "workflow": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "bun run src/index.ts"
+  },
+  "dependencies": {
+    "@workflow/engine": "workspace:*",
+    "@workflow/protocol": "workspace:*",
+    "@workflow/workspace": "workspace:*"
+  }
+}

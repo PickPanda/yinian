@@ -1,0 +1,13 @@
+{
+  "name": "@workflow/rules",
+  "private": true,
+  "version": "0.0.0",
+  "description": "YINIAN project rules library for generated projects and stack-specific conventions.",
+  "type": "module",
+  "files": [
+    "README.md",
+    "base",
+    "profiles",
+    "stacks"
+  ]
+}

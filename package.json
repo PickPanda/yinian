@@ -1,0 +1,23 @@
+{
+  "name": "workflow",
+  "private": true,
+  "packageManager": "bun@1.2.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "bun run --filter studio dev & bun run --filter server dev",
+    "dev:studio": "bun run --filter studio dev",
+    "dev:server": "bun run --filter server dev",
+    "build": "bun run --filter studio build && bun run --filter server build",
+    "cli": "bun run --filter @workflow/cli dev",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check ."
+  },
+  "dependencies": {
+    "@yinian/config": "workspace:*",
+    "@types/node": "^25.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4"
+  }
+}

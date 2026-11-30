@@ -1,0 +1,41 @@
+{
+  "base_rules": [
+    "base/project-base.md",
+    "base/directory-structure.md"
+  ],
+  "profiles": {
+    "react-web": {
+      "match": ["react", "vite", "rspack", "spa"],
+      "rules": [
+        "stacks/react.md",
+        "stacks/react-web.md"
+      ]
+    },
+    "nextjs": {
+      "match": ["nextjs", "next"],
+      "rules": [
+        "stacks/react.md",
+        "stacks/nextjs.md"
+      ]
+    },
+    "react-native": {
+      "match": ["react-native", "expo"],
+      "rules": [
+        "stacks/react.md",
+        "stacks/react-native.md"
+      ]
+    },
+    "flutter": {
+      "match": ["flutter", "dart"],
+      "rules": [
+        "stacks/flutter.md"
+      ]
+    },
+    "node-api": {
+      "match": ["node", "express", "fastify", "bun-api"],
+      "rules": [
+        "stacks/node-api.md"
+      ]
+    }
+  }
+}

@@ -1,0 +1,2094 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YINIAN OS - 你的 AI 公司操作系统</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #071122;
+        --panel: #0b1730;
+        --border: rgba(255, 255, 255, 0.06);
+        --primary: #7c5cff;
+        --primary-dim: rgba(124, 92, 255, 0.12);
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --text: #f8fafc;
+        --text-sub: #94a3b8;
+        --text-dim: rgba(248, 250, 252, 0.35);
+        --font: "Inter", system-ui, -apple-system, sans-serif;
+        --mono: "JetBrains Mono", "SF Mono", monospace;
+      }
+      html {
+        font-size: 14px;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        overflow: hidden;
+      }
+      /* TOPBAR */
+      .topbar {
+        height: 56px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        gap: 24px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        min-width: 260px;
+      }
+      .topbar-brand .logo {
+        color: #ff6b4a;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      .topbar-brand .divider {
+        color: var(--text-dim);
+        font-size: 11px;
+      }
+      .topbar-ctx {
+        color: var(--text-sub);
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+      .topbar-search {
+        flex: 1;
+        max-width: 420px;
+        position: relative;
+      }
+      .topbar-search input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 14px 7px 34px;
+        color: var(--text);
+        font-size: 12.5px;
+        outline: none;
+        transition: border 0.2s;
+      }
+      .topbar-search input:focus {
+        border-color: var(--primary);
+        background: rgba(124, 92, 255, 0.04);
+      }
+      .topbar-search::before {
+        content: "🔍";
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        opacity: 0.5;
+      }
+      .topbar-stats {
+        display: flex;
+        gap: 18px;
+        font-size: 11.5px;
+        color: var(--text-sub);
+      }
+      .topbar-stats span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .topbar-stats .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .topbar-stats .dot.green {
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+      }
+      .topbar-stats .dot.purple {
+        background: var(--primary);
+        box-shadow: 0 0 6px var(--primary);
+      }
+      .topbar-actions {
+        display: flex;
+        gap: 10px;
+        margin-left: auto;
+      }
+      .btn {
+        padding: 6px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #6b4ae8;
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-sub);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
+      .btn-sm {
+        padding: 5px 10px;
+        font-size: 11.5px;
+      }
+      /* BODY */
+      .body {
+        display: flex;
+        height: calc(100vh - 56px);
+      }
+      /* SIDEBAR */
+      .sidebar {
+        width: 240px;
+        min-width: 240px;
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow-y: auto;
+      }
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .sidebar-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        color: var(--text-sub);
+        cursor: pointer;
+        transition: all 0.15s;
+        text-decoration: none;
+      }
+      .sidebar-item:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+      }
+      .sidebar-item.active {
+        background: var(--primary-dim);
+        color: var(--primary);
+        font-weight: 600;
+      }
+      .sidebar-item .icon {
+        font-size: 15px;
+        width: 20px;
+        text-align: center;
+      }
+      .sidebar-section {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        padding: 16px 12px 6px;
+      }
+      /* MAIN */
+      .main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 28px 32px 40px;
+      }
+      .main::-webkit-scrollbar {
+        width: 5px;
+      }
+      .main::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+      }
+      /* HEADER */
+      .page-header {
+        margin-bottom: 24px;
+      }
+      .page-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+      }
+      .page-header .subtitle {
+        font-size: 13px;
+        color: var(--text-sub);
+      }
+      /* TODAY SYSTEM OUTPUT BAR */
+      .sys-output-bar {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        padding: 12px 20px;
+        background: #0c1526;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin: 16px 0 12px;
+        flex-wrap: wrap;
+        gap: 0;
+      }
+      .sys-output-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+        padding-right: 20px;
+        margin-right: 4px;
+        border-right: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .sys-output-label .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+      }
+      .sys-output-items {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        padding-left: 16px;
+      }
+      .sys-output-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: var(--text-sub);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .sys-output-item .ck {
+        color: var(--success);
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .sys-output-item strong {
+        color: var(--text);
+        font-weight: 700;
+      }
+      /* GLOBAL PULSE */
+      .pulse-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin-bottom: 28px;
+        margin-top: 10px;
+      }
+      .pulse-card {
+        padding: 16px 18px;
+        background: #0c1526;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: default;
+        transition: border-color 0.2s;
+      }
+      .pulse-card:hover {
+        border-color: rgba(124, 92, 255, 0.2);
+      }
+      .pulse-card .pc-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .pulse-card .pc-icon.blue {
+        background: rgba(59, 130, 246, 0.15);
+      }
+      .pulse-card .pc-icon.purple {
+        background: rgba(124, 92, 255, 0.15);
+      }
+      .pulse-card .pc-icon.teal {
+        background: rgba(20, 184, 166, 0.15);
+      }
+      .pulse-card .pc-icon.amber {
+        background: rgba(245, 158, 11, 0.15);
+      }
+      .pulse-card .pc-icon.red {
+        background: rgba(239, 68, 68, 0.15);
+      }
+      .pulse-card .pc-body {
+      }
+      .pulse-card .val {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.1;
+      }
+      .pulse-card .label {
+        font-size: 11px;
+        color: var(--text-sub);
+        margin-top: 3px;
+      }
+      /* TABS */
+      .tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+      .tab {
+        padding: 10px 18px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-sub);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+      }
+      .tab:hover {
+        color: var(--text);
+      }
+      .tab.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+      }
+      .tab .badge {
+        background: var(--primary-dim);
+        color: var(--primary);
+        padding: 1px 7px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        margin-left: 5px;
+      }
+      /* AI 决策中心 */
+      .dc-wrapper {
+        margin-bottom: 28px;
+      }
+      .dc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .dc-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dc-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .dc-count {
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-sub);
+      }
+      .dc-view-all {
+        font-size: 12px;
+        color: var(--primary);
+        cursor: pointer;
+        opacity: 0.8;
+      }
+      .dc-view-all:hover {
+        opacity: 1;
+      }
+      /* 主卡 */
+      .dc-main {
+        background: #101828;
+        border: 1px solid rgba(124, 92, 255, 0.2);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 12px;
+        position: relative;
+      }
+      .dc-tags {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .dc-tag {
+        padding: 4px 11px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .dc-tag.purple {
+        background: rgba(124, 92, 255, 0.15);
+        color: #a78bfa;
+      }
+      .dc-tag.red {
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--danger);
+      }
+      .dc-tag.orange {
+        background: rgba(245, 158, 11, 0.12);
+        color: var(--warning);
+      }
+      .dc-tag.green-tag {
+        background: rgba(34, 197, 94, 0.12);
+        color: var(--success);
+      }
+      .dc-project-line {
+        font-size: 12.5px;
+        color: var(--text-sub);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .dc-project-line .stage {
+        padding: 2px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(34, 197, 94, 0.12);
+        color: var(--success);
+      }
+      .dc-question {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 18px;
+        line-height: 1.4;
+      }
+      /* AI 推荐区 */
+      .dc-rec {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .dc-rec-left {
+      }
+      .dc-rec-label {
+        font-size: 11px;
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .dc-rec-content {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      /* 置信度圆环 */
+      .dc-ring {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+      }
+      .dc-ring svg {
+        transform: rotate(-90deg);
+      }
+      .dc-ring-track {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.07);
+        stroke-width: 5;
+      }
+      .dc-ring-fill {
+        fill: none;
+        stroke-width: 5;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.6s ease;
+      }
+      .dc-ring-fill.high {
+        stroke: var(--success);
+      }
+      .dc-ring-fill.mid {
+        stroke: var(--warning);
+      }
+      .dc-ring-pct {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .dc-ring-lbl {
+        text-align: center;
+        font-size: 9px;
+        color: var(--text-dim);
+        margin-top: -4px;
+      }
+      .dc-ring-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      /* 影响行 */
+      .dc-impacts {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 18px;
+        font-size: 12px;
+        color: var(--text-sub);
+      }
+      .dc-impact-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .dc-impact-item .ico {
+        font-size: 13px;
+      }
+      /* 操作按钮 */
+      .dc-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .dc-btn-accept {
+        padding: 8px 20px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .dc-btn-accept:hover {
+        background: #6b4ae8;
+        transform: translateY(-1px);
+      }
+      .dc-btn-adjust {
+        padding: 8px 16px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .dc-btn-adjust:hover {
+        background: rgba(255, 255, 255, 0.09);
+      }
+      .dc-btn-later {
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-sub);
+        font-size: 13px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+      }
+      .dc-btn-later:hover {
+        color: var(--text);
+      }
+      /* 次要决策卡 */
+      .dc-minor {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: border-color 0.2s;
+      }
+      .dc-minor:hover {
+        border-color: rgba(124, 92, 255, 0.2);
+      }
+      .dc-minor-left {
+        flex: 1;
+      }
+      .dc-minor-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .dc-minor-project {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .dc-minor-q {
+        font-size: 12.5px;
+        color: var(--text-sub);
+        margin-bottom: 6px;
+      }
+      .dc-minor-rec {
+        font-size: 12px;
+        color: var(--text-dim);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .dc-minor-rec .brain {
+        font-size: 12px;
+      }
+      .dc-minor-rec a {
+        color: var(--primary);
+        cursor: pointer;
+      }
+      .dc-minor-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .dc-minor-ring {
+        position: relative;
+        width: 44px;
+        height: 44px;
+      }
+      .dc-minor-ring svg {
+        transform: rotate(-90deg);
+      }
+      .dc-minor-btn-accept {
+        padding: 6px 14px;
+        border-radius: 7px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .dc-minor-btn-later {
+        padding: 6px 10px;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-sub);
+        font-size: 12px;
+        border: none;
+        cursor: pointer;
+      }
+      .decision-actions {
+        display: flex;
+        gap: 10px;
+      }
+      /* SECTION TITLE */
+      .section-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title .icon {
+        font-size: 16px;
+      }
+      /* PROJECT CARDS */
+      .project-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .pc {
+        background: #0c1526;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 24px;
+        transition: border-color 0.2s;
+      }
+      .pc:hover {
+        border-color: rgba(124, 92, 255, 0.18);
+      }
+      /* 顶部行 */
+      .pc-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .pc-top-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pc-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .pc-badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 5px;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+      .pc-badge.p0 {
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--danger);
+      }
+      .pc-badge.p1 {
+        background: rgba(245, 158, 11, 0.12);
+        color: var(--warning);
+      }
+      .pc-badge.p2 {
+        background: rgba(124, 92, 255, 0.12);
+        color: #a78bfa;
+      }
+      .pc-badge.p3 {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-sub);
+      }
+      .pc-tag {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .pc-tag.risk {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+      }
+      .pc-tag.build {
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--success);
+      }
+      .pc-tag.planning {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+      }
+      .pc-tag.idea {
+        background: rgba(100, 116, 139, 0.12);
+        color: var(--text-sub);
+      }
+      .pc-tag.launched {
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--success);
+      }
+      .pc-tag.ver {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-sub);
+      }
+      .pc-top-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      /* 头像组 */
+      .pc-avatars {
+        display: flex;
+        align-items: center;
+      }
+      .pc-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: -6px;
+        border: 2px solid #0c1526;
+      }
+      .pc-avatar:first-child {
+        margin-left: 0;
+      }
+      .pc-avatar.a1 {
+        background: #7c5cff;
+        color: #fff;
+      }
+      .pc-avatar.a2 {
+        background: #22c55e;
+        color: #fff;
+      }
+      .pc-avatar.a3 {
+        background: #f59e0b;
+        color: #fff;
+      }
+      .pc-avatar.a4 {
+        background: #ef4444;
+        color: #fff;
+      }
+      .pc-avatar.a5 {
+        background: #3b82f6;
+        color: #fff;
+      }
+      .pc-avatar.a6 {
+        background: #ec4899;
+        color: #fff;
+      }
+      .pc-members {
+        font-size: 11.5px;
+        color: var(--text-sub);
+        white-space: nowrap;
+      }
+      /* 描述 */
+      .pc-desc {
+        font-size: 12.5px;
+        color: var(--text-sub);
+        margin-bottom: 14px;
+        line-height: 1.5;
+      }
+      /* 右上角状态文字 */
+      .pc-status-label {
+        text-align: right;
+      }
+      .pc-status-main {
+        font-size: 12.5px;
+        color: var(--text-sub);
+      }
+      .pc-status-sub {
+        font-size: 11px;
+        color: var(--text-dim);
+      }
+      /* stats 行 */
+      .pc-stats {
+        display: flex;
+        gap: 28px;
+        margin-bottom: 14px;
+      }
+      .pc-stat {
+      }
+      .pc-stat .val {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .pc-stat .val.green {
+        color: var(--success);
+      }
+      .pc-stat .label {
+        font-size: 11px;
+        color: var(--text-dim);
+        margin-top: 2px;
+      }
+      /* 进度条 */
+      .pc-progress-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        font-size: 11.5px;
+        color: var(--text-dim);
+      }
+      .pc-progress-wrap {
+        width: 100%;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+      .pc-progress-fill {
+        height: 100%;
+        border-radius: 10px;
+      }
+      .pc-progress-fill.purple {
+        background: var(--primary);
+      }
+      .pc-progress-fill.amber {
+        background: var(--warning);
+      }
+      .pc-progress-fill.green {
+        background: var(--success);
+      }
+      .pc-progress-fill.orange {
+        background: #f97316;
+      }
+      /* 底部 meta */
+      .pc-footer {
+        display: flex;
+        gap: 20px;
+        font-size: 11.5px;
+        color: var(--text-dim);
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .pc-footer span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      /* 优先级标记 */
+      .priority-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .priority-badge.p0 {
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--danger);
+      }
+      .priority-badge.p1 {
+        background: rgba(245, 158, 11, 0.12);
+        color: var(--warning);
+      }
+      .priority-badge.p2 {
+        background: rgba(124, 92, 255, 0.12);
+        color: var(--primary);
+      }
+      .priority-badge.p3 {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-sub);
+      }
+      .progress-bar {
+        width: 80px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 10px;
+        overflow: hidden;
+        display: inline-block;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .progress-bar .fill {
+        height: 100%;
+        border-radius: 10px;
+      }
+      .progress-bar .fill.green {
+        background: var(--success);
+      }
+      .progress-bar .fill.amber {
+        background: var(--warning);
+      }
+      .progress-bar .fill.purple {
+        background: var(--primary);
+      }
+      /* TEAM TABLE */
+      .team-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 28px;
+      }
+      .team-table th {
+        text-align: left;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .team-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        font-size: 12.5px;
+      }
+      .team-table tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .eff-bar {
+        width: 60px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 10px;
+        overflow: hidden;
+        display: inline-block;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .eff-bar .fill {
+        height: 100%;
+        border-radius: 10px;
+        background: var(--success);
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+      }
+      .status-dot.strong {
+        background: var(--success);
+      }
+      .status-dot.active {
+        background: var(--primary);
+      }
+      .status-dot.idle {
+        background: var(--text-dim);
+      }
+      .status-dot.stable {
+        background: var(--warning);
+      }
+      /* WINS */
+      .wins-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .win-card {
+        padding: 14px;
+        background: rgba(34, 197, 94, 0.04);
+        border: 1px solid rgba(34, 197, 94, 0.1);
+        border-radius: 10px;
+        font-size: 12.5px;
+        color: var(--success);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        line-height: 1.4;
+      }
+      .win-card .check {
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      /* RIGHT PANEL */
+      .right {
+        width: 320px;
+        min-width: 320px;
+        border-left: 1px solid var(--border);
+        background: var(--panel);
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .panel-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .panel-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .panel-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--text-sub);
+        line-height: 1.4;
+      }
+      .panel-item .num {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 13px;
+        min-width: 16px;
+      }
+      .panel-item .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--warning);
+        flex-shrink: 0;
+        margin-top: 5px;
+      }
+      .panel-item .dot.red {
+        background: var(--danger);
+      }
+      .panel-item .dot.green {
+        background: var(--success);
+      }
+      .momentum-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .momentum-item {
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        text-align: center;
+      }
+      .momentum-item .val {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .momentum-item .label {
+        font-size: 10.5px;
+        color: var(--text-dim);
+        margin-top: 2px;
+      }
+      .team-pulse-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12.5px;
+        padding: 6px 0;
+      }
+      .team-pulse-item .name {
+        color: var(--text-sub);
+      }
+      .team-pulse-item .status {
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .team-pulse-item .status.busy {
+        color: var(--danger);
+      }
+      .team-pulse-item .status.running {
+        color: var(--primary);
+      }
+      .team-pulse-item .status.reviewing {
+        color: var(--warning);
+      }
+      .team-pulse-item .status.launching {
+        color: var(--success);
+      }
+      .team-pulse-item .status.stable {
+        color: var(--text-sub);
+      }
+      .team-pulse-item .status.idle {
+        color: var(--text-dim);
+      }
+      .value-meter {
+        padding: 14px;
+        background: rgba(34, 197, 94, 0.04);
+        border: 1px solid rgba(34, 197, 94, 0.1);
+        border-radius: 10px;
+      }
+      .value-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        padding: 4px 0;
+      }
+      .value-item .label {
+        color: var(--text-sub);
+      }
+      .value-item .val {
+        color: var(--success);
+        font-weight: 700;
+      }
+      /* ANIMATIONS */
+      @keyframes fadeSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeSlideIn 0.4s ease;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .pulse-anim {
+        animation: pulse 2s ease infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-brand">
+        <span class="logo">[Y]</span> YINIAN
+        <span class="divider">|</span>
+        <span class="topbar-ctx">Workspace / 当前项目组合</span>
+      </div>
+      <div class="topbar-search">
+        <input
+          type="text"
+          placeholder="Search anything... Projects / Teams / Agents / Decisions / Artifacts"
+        />
+      </div>
+      <div class="topbar-stats">
+        <span
+          ><span class="dot green pulse-anim"></span> AI STATUS ● Strong</span
+        >
+        <span><span class="dot purple"></span> 6 Teams</span>
+        <span><span class="dot purple"></span> 19 Agents</span>
+        <span><span class="dot green"></span> 4 Projects</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm">+ 新建项目</button>
+        <button class="btn btn-ghost btn-sm">Quick Action</button>
+        <button class="btn btn-primary btn-sm">Profile</button>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="body">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-nav">
+          <div class="sidebar-section">MAIN</div>
+          <div class="sidebar-item active">
+            <span class="icon">🏠</span> Workspace
+          </div>
+          <div class="sidebar-item"><span class="icon">📁</span> Projects</div>
+          <div class="sidebar-item"><span class="icon">👥</span> Teams</div>
+
+          <div class="sidebar-section">OPERATE</div>
+          <div class="sidebar-item"><span class="icon">⚡</span> Missions</div>
+          <div class="sidebar-item"><span class="icon">🎯</span> Focus</div>
+          <div class="sidebar-item"><span class="icon">🧠</span> Skills</div>
+          <div class="sidebar-item"><span class="icon">📦</span> Artifacts</div>
+
+          <div class="sidebar-section">INSIGHT</div>
+          <div class="sidebar-item"><span class="icon">📊</span> Analytics</div>
+          <div class="sidebar-item"><span class="icon">⚙</span> Settings</div>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div class="main">
+        <!-- HEADER -->
+        <div class="page-header fade-in">
+          <h1>Workspace</h1>
+          <div class="subtitle">
+            你的 AI 公司正在运行 · 4 projects active · 6 teams online · 19
+            agents working
+          </div>
+        </div>
+
+        <!-- TODAY SYSTEM OUTPUT BAR -->
+        <div class="sys-output-bar fade-in">
+          <div class="sys-output-label">
+            <span class="live-dot pulse-anim"></span> Today System Output
+          </div>
+          <div class="sys-output-items">
+            <div class="sys-output-item">
+              <span class="ck">✓</span> <strong>3</strong> Decisions Proposed
+            </div>
+            <div class="sys-output-item">
+              <span class="ck">✓</span> <strong>2</strong> Projects Advanced
+            </div>
+            <div class="sys-output-item">
+              <span class="ck">✓</span> <strong>4</strong> Reviews Completed
+            </div>
+            <div class="sys-output-item">
+              <span class="ck">✓</span> <strong>1</strong> Risk Resolved
+            </div>
+            <div class="sys-output-item">
+              <span class="ck">✓</span> <strong>8.2h</strong> Human Time Saved
+            </div>
+          </div>
+        </div>
+
+        <!-- GLOBAL PULSE -->
+        <div class="pulse-grid fade-in">
+          <div class="pulse-card">
+            <div class="pc-icon blue">🔵</div>
+            <div class="pc-body">
+              <div class="val">4</div>
+              <div class="label">Projects Advancing</div>
+            </div>
+          </div>
+          <div class="pulse-card">
+            <div class="pc-icon purple">🧠</div>
+            <div class="pc-body">
+              <div class="val">2</div>
+              <div class="label">Decisions Waiting</div>
+            </div>
+          </div>
+          <div class="pulse-card">
+            <div class="pc-icon teal">👥</div>
+            <div class="pc-body">
+              <div class="val">6</div>
+              <div class="label">Teams Active</div>
+            </div>
+          </div>
+          <div class="pulse-card">
+            <div class="pc-icon amber">⚡</div>
+            <div class="pc-body">
+              <div class="val">91%</div>
+              <div class="label">Agent Efficiency</div>
+            </div>
+          </div>
+          <div class="pulse-card">
+            <div class="pc-icon red">🛡</div>
+            <div class="pc-body">
+              <div class="val">1</div>
+              <div class="label">Critical Risk</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+          <div class="tab active">Overview</div>
+          <div class="tab">Decisions <span class="badge">2</span></div>
+          <div class="tab">Teams <span class="badge">6</span></div>
+          <div class="tab">Projects <span class="badge">4</span></div>
+          <div class="tab">Activity</div>
+        </div>
+
+        <!-- AI 决策中心 -->
+        <div class="dc-wrapper fade-in">
+          <div class="dc-header">
+            <div class="dc-header-left">
+              <span class="dc-title">🧠 AI 决策中心</span>
+              <span class="dc-count">3 个待决策</span>
+            </div>
+            <span class="dc-view-all">查看全部 →</span>
+          </div>
+
+          <!-- 主决策卡 -->
+          <div class="dc-main">
+            <div class="dc-tags">
+              <span class="dc-tag purple">🧠 AI 优先推送</span>
+              <span class="dc-tag red">P0 · Critical</span>
+              <span class="dc-tag orange">🚧 阻塞 Build</span>
+            </div>
+            <div class="dc-project-line">
+              SaaS Admin
+              <span style="color: var(--text-dim)">/</span> auth-review
+              <span class="stage">Build</span>
+            </div>
+            <div class="dc-question">
+              当前必须决策：是否采用 RBAC 权限模型？
+            </div>
+            <div class="dc-rec">
+              <div class="dc-rec-left">
+                <div class="dc-rec-label">🧠 AI 推荐方案</div>
+                <div class="dc-rec-content">
+                  使用 RBAC（基于角色的访问控制）模型
+                </div>
+              </div>
+              <div class="dc-ring-wrap">
+                <div class="dc-ring">
+                  <svg width="56" height="56" viewBox="0 0 56 56">
+                    <circle class="dc-ring-track" cx="28" cy="28" r="23" />
+                    <circle
+                      class="dc-ring-fill high"
+                      cx="28"
+                      cy="28"
+                      r="23"
+                      stroke-dasharray="144.5"
+                      stroke-dashoffset="13"
+                    />
+                  </svg>
+                  <div class="dc-ring-pct">92%</div>
+                </div>
+                <div class="dc-ring-lbl">置信度</div>
+              </div>
+            </div>
+            <div class="dc-impacts">
+              <div class="dc-impact-item">
+                <span class="ico">⚡</span> 影响 <strong>8 Features</strong>
+              </div>
+              <div class="dc-impact-item">
+                <span class="ico">🔗</span> 影响 <strong>3 APIs</strong>
+              </div>
+              <div class="dc-impact-item">
+                <span class="ico">📄</span> 影响 <strong>2 Pages</strong>
+              </div>
+            </div>
+            <div class="dc-actions">
+              <button class="dc-btn-accept">✓ 接受建议</button>
+              <button class="dc-btn-adjust">↗ 调整方案</button>
+              <button class="dc-btn-later">稍后处理</button>
+            </div>
+          </div>
+
+          <!-- 次要决策卡 1 -->
+          <div class="dc-minor">
+            <div class="dc-minor-left">
+              <div class="dc-minor-header">
+                <span class="dc-minor-project">CRM System</span>
+                <span
+                  class="dc-tag p1"
+                  style="
+                    padding: 2px 8px;
+                    border-radius: 5px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    background: rgba(245, 158, 11, 0.12);
+                    color: var(--warning);
+                  "
+                  >P1</span
+                >
+                <span
+                  class="dc-tag"
+                  style="
+                    padding: 2px 8px;
+                    border-radius: 5px;
+                    font-size: 11px;
+                    background: rgba(124, 92, 255, 0.12);
+                    color: #a78bfa;
+                  "
+                  >Planning</span
+                >
+                <span style="font-size: 11.5px; color: var(--text-dim)"
+                  >计费模块</span
+                >
+              </div>
+              <div class="dc-minor-q">
+                计费模块优先集成 Stripe 还是国内微信支付？
+              </div>
+              <div class="dc-minor-rec">
+                <span class="brain">🧠</span> AI 推荐：<a
+                  >先接 Stripe，后续做微信支付适配层</a
+                >
+              </div>
+            </div>
+            <div class="dc-minor-right">
+              <div class="dc-minor-ring">
+                <svg width="44" height="44" viewBox="0 0 44 44">
+                  <circle
+                    fill="none"
+                    stroke="rgba(255,255,255,.07)"
+                    stroke-width="4"
+                    cx="22"
+                    cy="22"
+                    r="18"
+                  />
+                  <circle
+                    fill="none"
+                    stroke="var(--warning)"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    cx="22"
+                    cy="22"
+                    r="18"
+                    stroke-dasharray="113.1"
+                    stroke-dashoffset="27"
+                    transform="rotate(-90 22 22)"
+                  />
+                </svg>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    color: var(--warning);
+                  "
+                >
+                  76%
+                </div>
+              </div>
+              <button class="dc-minor-btn-accept">✓ 接受</button>
+              <button class="dc-minor-btn-later">稍后</button>
+            </div>
+          </div>
+
+          <!-- 次要决策卡 2 -->
+          <div class="dc-minor">
+            <div class="dc-minor-left">
+              <div class="dc-minor-header">
+                <span class="dc-minor-project">SaaS Admin</span>
+                <span
+                  class="dc-tag"
+                  style="
+                    padding: 2px 8px;
+                    border-radius: 5px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    background: rgba(239, 68, 68, 0.12);
+                    color: var(--danger);
+                  "
+                  >P0</span
+                >
+                <span
+                  class="dc-tag"
+                  style="
+                    padding: 2px 8px;
+                    border-radius: 5px;
+                    font-size: 11px;
+                    background: rgba(124, 92, 255, 0.12);
+                    color: #a78bfa;
+                  "
+                  >Planning</span
+                >
+                <span style="font-size: 11.5px; color: var(--text-dim)"
+                  >数据库设计</span
+                >
+              </div>
+              <div class="dc-minor-q">
+                租户隔离策略：行级隔离 vs Schema 级 vs 数据库级？
+              </div>
+              <div class="dc-minor-rec">
+                <span class="brain">🧠</span> AI 推荐：<a
+                  >行级隔离（RLS），配合 PostgreSQL RLS 策略</a
+                >
+              </div>
+            </div>
+            <div class="dc-minor-right">
+              <div class="dc-minor-ring" style="position: relative">
+                <svg width="44" height="44" viewBox="0 0 44 44">
+                  <circle
+                    fill="none"
+                    stroke="rgba(255,255,255,.07)"
+                    stroke-width="4"
+                    cx="22"
+                    cy="22"
+                    r="18"
+                  />
+                  <circle
+                    fill="none"
+                    stroke="var(--success)"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    cx="22"
+                    cy="22"
+                    r="18"
+                    stroke-dasharray="113.1"
+                    stroke-dashoffset="14"
+                    transform="rotate(-90 22 22)"
+                  />
+                </svg>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    color: var(--success);
+                  "
+                >
+                  88%
+                </div>
+              </div>
+              <button class="dc-minor-btn-accept">✓ 接受</button>
+              <button class="dc-minor-btn-later">稍后</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE PROJECTS -->
+        <div class="section-title">
+          <span class="icon">📁</span> Active Projects
+        </div>
+        <div class="project-cards">
+          <!-- SaaS Admin -->
+          <div class="pc">
+            <div class="pc-top">
+              <div class="pc-top-left">
+                <span class="pc-name">SaaS Admin</span>
+                <span class="pc-badge p0">P0</span>
+                <span class="pc-tag risk">⚡ 有风险</span>
+                <span class="pc-tag ver">v1.2.0</span>
+                <span class="pc-tag build">Build</span>
+              </div>
+              <div class="pc-top-right">
+                <div class="pc-avatars">
+                  <div class="pc-avatar a1">P</div>
+                  <div class="pc-avatar a2">J</div>
+                  <div class="pc-avatar a3">L</div>
+                </div>
+                <span class="pc-members">3 成员</span>
+                <div class="pc-status-label">
+                  <div class="pc-status-main">auth-review</div>
+                  <div class="pc-status-sub">进入 Build 阶段</div>
+                </div>
+              </div>
+            </div>
+            <div class="pc-desc">
+              多租户 SaaS 后台管理系统。auth 模块即将完成 review，RBAC
+              权限待决策。数据库隔离方案待定。
+            </div>
+            <div class="pc-stats">
+              <div class="pc-stat">
+                <div class="val">24</div>
+                <div class="label">总 Feature</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val green">16</div>
+                <div class="label">已完成</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">5</div>
+                <div class="label">进行中</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">3</div>
+                <div class="label">待处理</div>
+              </div>
+            </div>
+            <div class="pc-progress-row">
+              <span>整体进度（已完成 / 总计）</span
+              ><span style="font-weight: 700; color: var(--text)">67%</span>
+            </div>
+            <div class="pc-progress-wrap">
+              <div class="pc-progress-fill purple" style="width: 67%"></div>
+            </div>
+            <div class="pc-footer">
+              <span>🕐 更新于 5 分钟前</span>
+              <span>📅 创建于 2026-02-15</span>
+              <span>⚡ 最近：auth-review 进入 Build</span>
+            </div>
+          </div>
+
+          <!-- CRM System -->
+          <div class="pc">
+            <div class="pc-top">
+              <div class="pc-top-left">
+                <span class="pc-name">CRM System</span>
+                <span class="pc-badge p1">P1</span>
+                <span class="pc-tag ver">v0.8.0</span>
+                <span class="pc-tag planning">Planning</span>
+              </div>
+              <div class="pc-top-right">
+                <div class="pc-avatars">
+                  <div class="pc-avatar a5">K</div>
+                  <div class="pc-avatar a6">M</div>
+                </div>
+                <span class="pc-members">2 成员</span>
+                <div class="pc-status-label">
+                  <div class="pc-status-main">tech-stack</div>
+                  <div class="pc-status-sub">待确认技术选型</div>
+                </div>
+              </div>
+            </div>
+            <div class="pc-desc">
+              客户关系管理平台。技术选型方案待确认，计费模块 Stripe
+              接入方案待决策。
+            </div>
+            <div class="pc-stats">
+              <div class="pc-stat">
+                <div class="val">18</div>
+                <div class="label">总 Feature</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val green">6</div>
+                <div class="label">已完成</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">4</div>
+                <div class="label">进行中</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">8</div>
+                <div class="label">待处理</div>
+              </div>
+            </div>
+            <div class="pc-progress-row">
+              <span>整体进度</span
+              ><span style="font-weight: 700; color: var(--text)">33%</span>
+            </div>
+            <div class="pc-progress-wrap">
+              <div class="pc-progress-fill amber" style="width: 33%"></div>
+            </div>
+            <div class="pc-footer">
+              <span>🕐 更新于 30 分钟前</span>
+              <span>📅 创建于 2026-03-01</span>
+              <span>⚡ 最近：技术选型方案提交</span>
+            </div>
+          </div>
+
+          <!-- AI CMS -->
+          <div class="pc">
+            <div class="pc-top">
+              <div class="pc-top-left">
+                <span class="pc-name">AI CMS</span>
+                <span class="pc-badge p2">P2</span>
+                <span class="pc-tag ver">v2.1.0</span>
+                <span class="pc-tag launched">Launched</span>
+              </div>
+              <div class="pc-top-right">
+                <div class="pc-avatars">
+                  <div class="pc-avatar a1">A</div>
+                  <div class="pc-avatar a2">B</div>
+                  <div class="pc-avatar a3">C</div>
+                  <div class="pc-avatar a4">D</div>
+                </div>
+                <span class="pc-members">4 成员</span>
+                <div class="pc-status-label">
+                  <div class="pc-status-main" style="color: var(--success)">
+                    全部已上线
+                  </div>
+                  <div class="pc-status-sub">维护阶段</div>
+                </div>
+              </div>
+            </div>
+            <div class="pc-desc">
+              AI 内容管理系统已上线，进入维护阶段。所有核心 Feature
+              均已完成交付。
+            </div>
+            <div class="pc-stats">
+              <div class="pc-stat">
+                <div class="val">30</div>
+                <div class="label">总 Feature</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val green">30</div>
+                <div class="label">已完成</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">0</div>
+                <div class="label">进行中</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">0</div>
+                <div class="label">待处理</div>
+              </div>
+            </div>
+            <div class="pc-progress-row">
+              <span>整体进度</span
+              ><span style="font-weight: 700; color: var(--success)"
+                >100% ✓</span
+              >
+            </div>
+            <div class="pc-progress-wrap">
+              <div class="pc-progress-fill green" style="width: 100%"></div>
+            </div>
+            <div class="pc-footer">
+              <span>🕐 更新于 2 小时前</span>
+              <span>📅 创建于 2025-11-20</span>
+              <span>✅ 已全部完成交付</span>
+            </div>
+          </div>
+
+          <!-- Payment Gateway -->
+          <div class="pc">
+            <div class="pc-top">
+              <div class="pc-top-left">
+                <span class="pc-name">Payment Gateway</span>
+                <span class="pc-badge p1">P1</span>
+                <span class="pc-tag ver">v0.3.0</span>
+                <span class="pc-tag idea">Idea</span>
+              </div>
+              <div class="pc-top-right">
+                <div class="pc-avatars">
+                  <div class="pc-avatar a2">N</div>
+                  <div class="pc-avatar a4">R</div>
+                </div>
+                <span class="pc-members">2 成员</span>
+                <div class="pc-status-label">
+                  <div class="pc-status-main">需求调研</div>
+                  <div class="pc-status-sub">进入 Idea 阶段</div>
+                </div>
+              </div>
+            </div>
+            <div class="pc-desc">
+              统一支付网关服务。正在进行需求整理和技术调研，预计下周进入
+              Planning 阶段。
+            </div>
+            <div class="pc-stats">
+              <div class="pc-stat">
+                <div class="val">12</div>
+                <div class="label">总 Feature</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val green">1</div>
+                <div class="label">已完成</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">2</div>
+                <div class="label">进行中</div>
+              </div>
+              <div class="pc-stat">
+                <div class="val">9</div>
+                <div class="label">待处理</div>
+              </div>
+            </div>
+            <div class="pc-progress-row">
+              <span>整体进度</span
+              ><span style="font-weight: 700; color: var(--text)">8%</span>
+            </div>
+            <div class="pc-progress-wrap">
+              <div class="pc-progress-fill orange" style="width: 8%"></div>
+            </div>
+            <div class="pc-footer">
+              <span>🕐 更新于 1 小时前</span>
+              <span>📅 创建于 2026-04-10</span>
+              <span>⚡ 最近：需求文档初稿提交</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEAM PERFORMANCE -->
+        <div class="section-title">
+          <span class="icon">👥</span> Team Performance
+        </div>
+        <table class="team-table">
+          <thead>
+            <tr>
+              <th>Team</th>
+              <th>Status</th>
+              <th>Output Today</th>
+              <th>Efficiency</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Product Team</td>
+              <td><span class="status-dot strong"></span> Strong</td>
+              <td>3 Specs</td>
+              <td>
+                <span class="eff-bar"
+                  ><span class="fill" style="width: 94%"></span
+                ></span>
+                94%
+              </td>
+            </tr>
+            <tr>
+              <td>Design Team</td>
+              <td><span class="status-dot active"></span> Active</td>
+              <td>2 Reviews</td>
+              <td>
+                <span class="eff-bar"
+                  ><span class="fill" style="width: 89%"></span
+                ></span>
+                89%
+              </td>
+            </tr>
+            <tr>
+              <td>Engineering Team</td>
+              <td><span class="status-dot strong"></span> Strong</td>
+              <td>4 Builds</td>
+              <td>
+                <span class="eff-bar"
+                  ><span class="fill" style="width: 92%"></span
+                ></span>
+                92%
+              </td>
+            </tr>
+            <tr>
+              <td>Growth Team</td>
+              <td><span class="status-dot active"></span> Active</td>
+              <td>1 Campaign</td>
+              <td>
+                <span class="eff-bar"
+                  ><span class="fill" style="width: 87%"></span
+                ></span>
+                87%
+              </td>
+            </tr>
+            <tr>
+              <td>Research Team</td>
+              <td><span class="status-dot idle"></span> Idle</td>
+              <td>-</td>
+              <td>
+                <span class="eff-bar"
+                  ><span class="fill" style="width: 0%"></span
+                ></span>
+                --
+              </td>
+            </tr>
+            <tr>
+              <td>Ops Team</td>
+              <td><span class="status-dot stable"></span> Stable</td>
+              <td>2 Tasks</td>
+              <td>
+                <span class="eff-bar"
+                  ><span class="fill" style="width: 90%"></span
+                ></span>
+                90%
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- TODAY WINS -->
+        <div class="section-title"><span class="icon">🏆</span> Today Wins</div>
+        <div class="wins-grid">
+          <div class="win-card">
+            <span class="check">✓</span> CRM checkout build completed
+          </div>
+          <div class="win-card">
+            <span class="check">✓</span> SaaS auth latency reduced 32%
+          </div>
+          <div class="win-card">
+            <span class="check">✓</span> Payment package ready
+          </div>
+          <div class="win-card">
+            <span class="check">✓</span> 12 tests passed
+          </div>
+          <div class="win-card">
+            <span class="check">✓</span> Saved 8.2h manual work
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="right">
+        <!-- TODAY FOCUS -->
+        <div class="panel-section">
+          <div class="panel-title">🎯 Today Focus</div>
+          <div class="panel-item">
+            <span class="num">1.</span> 确认 CRM 支付策略
+          </div>
+          <div class="panel-item">
+            <span class="num">2.</span> 批准 SaaS 权限模型
+          </div>
+          <div class="panel-item">
+            <span class="num">3.</span> 处理 Payment 风险
+          </div>
+        </div>
+
+        <!-- SYSTEM MOMENTUM -->
+        <div class="panel-section">
+          <div class="panel-title">📈 System Momentum</div>
+          <div class="momentum-grid">
+            <div class="momentum-item">
+              <div class="val">↑ 16%</div>
+              <div class="label">Execution Speed</div>
+            </div>
+            <div class="momentum-item">
+              <div class="val">93%</div>
+              <div class="label">Quality Score</div>
+            </div>
+            <div class="momentum-item">
+              <div class="val">84%</div>
+              <div class="label">Delivery Rate</div>
+            </div>
+            <div class="momentum-item">
+              <div class="val">High</div>
+              <div class="label">Focus Level</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RISKS -->
+        <div class="panel-section">
+          <div class="panel-title">
+            ⚠️ Risks
+            <span
+              style="color: var(--danger); font-size: 10px; margin-left: auto"
+              >1 Critical · 2 Warning</span
+            >
+          </div>
+          <div class="panel-item">
+            <span class="dot red"></span> API latency issue
+          </div>
+          <div class="panel-item">
+            <span class="dot"></span> Pending PM confirmation
+          </div>
+          <div class="panel-item">
+            <span class="dot"></span> Regression queue exists
+          </div>
+        </div>
+
+        <!-- TEAM PULSE -->
+        <div class="panel-section">
+          <div class="panel-title">🔄 Team Pulse</div>
+          <div class="team-pulse-item">
+            <span class="name">Engineering</span
+            ><span class="status busy">Busy</span>
+          </div>
+          <div class="team-pulse-item">
+            <span class="name">Product</span
+            ><span class="status running">Running</span>
+          </div>
+          <div class="team-pulse-item">
+            <span class="name">Design</span
+            ><span class="status reviewing">Reviewing</span>
+          </div>
+          <div class="team-pulse-item">
+            <span class="name">Growth</span
+            ><span class="status launching">Launching</span>
+          </div>
+          <div class="team-pulse-item">
+            <span class="name">Ops</span
+            ><span class="status stable">Stable</span>
+          </div>
+          <div class="team-pulse-item">
+            <span class="name">Research</span
+            ><span class="status idle">Idle</span>
+          </div>
+        </div>
+
+        <!-- VALUE METER -->
+        <div class="panel-section">
+          <div class="panel-title">💎 Value Meter</div>
+          <div class="value-meter">
+            <div
+              style="
+                font-size: 11px;
+                color: var(--text-dim);
+                margin-bottom: 8px;
+              "
+            >
+              Today Value Created
+            </div>
+            <div class="value-item">
+              <span class="label">+ Time Saved</span
+              ><span class="val">+8.2h</span>
+            </div>
+            <div class="value-item">
+              <span class="label">+ Project Progress</span
+              ><span class="val">+2</span>
+            </div>
+            <div class="value-item">
+              <span class="label">+ Risk Removed</span
+              ><span class="val">+1</span>
+            </div>
+            <div class="value-item">
+              <span class="label">+ ETA Gained</span
+              ><span class="val">+1 day</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

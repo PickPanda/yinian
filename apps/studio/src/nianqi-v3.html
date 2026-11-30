@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>念起 V3 · Founder Council — YINIAN</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#070B18;
+  --panel:#0B1730;
+  --panel2:#0D1422;
+  --surface:#111827;
+  --surface2:#151F36;
+  --border:rgba(255,255,255,.06);
+  --border-hover:rgba(124,92,255,.18);
+  --primary:#7C5CFF;
+  --primary-dim:rgba(124,92,255,.12);
+  --success:#22C55E;
+  --success-dim:rgba(34,197,94,.1);
+  --success-glow:rgba(34,197,94,.15);
+  --warning:#F59E0B;
+  --warning-dim:rgba(245,158,11,.1);
+  --danger:#EF4444;
+  --danger-dim:rgba(239,68,68,.1);
+  --brand:#FF6B4A;
+  --text:#F8FAFC;
+  --text-sub:#94A3B8;
+  --text-dim:rgba(248,250,252,.35);
+  --text-muted:rgba(148,163,184,.45);
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono','SF Mono',monospace;
+}
+html{font-size:14px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:10px}
+
+/* ═══════ TOPBAR ═══════ */
+.topbar{height:56px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:20px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.tb-brand{display:flex;align-items:center;gap:10px;min-width:170px}
+.tb-logo{color:var(--brand);font-weight:800;font-size:20px;letter-spacing:-.5px}
+.tb-divider{color:var(--text-dim);font-size:11px}
+.tb-page-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.tb-spacer{flex:1}
+.tb-idea-info{display:flex;align-items:center;gap:12px;padding:6px 14px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px}
+.tb-idea-label{font-size:10px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.6px}
+.tb-idea-name{font-size:12.5px;font-weight:600;color:var(--text)}
+.tb-status{display:flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.14);border-radius:7px;font-size:11.5px;color:var(--success);font-weight:600}
+.tb-status .status-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulseGlow 2s ease infinite}
+.tb-maturity-wrap{display:flex;align-items:center;gap:8px}
+.tb-maturity-bar{width:70px;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.tb-maturity-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--success),#4ADE80);transition:width .8s ease}
+.tb-maturity-pct{font-size:12px;font-weight:700;color:var(--success);font-family:var(--mono)}
+.btn{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text-sub);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);color:var(--text)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#6B4AE8}
+.btn-disabled{background:rgba(255,255,255,.04);color:var(--text-muted);cursor:not-allowed;border:1px solid var(--border)}
+
+/* ═══════ BODY ═══════ */
+.body{display:flex;height:calc(100vh - 56px)}
+
+/* ═══════ SIDEBAR ═══════ */
+.sidebar{width:200px;min-width:200px;background:var(--panel);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:1px;overflow-y:auto;flex-shrink:0}
+.sidebar-section{font-size:9.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.4px;padding:14px 12px 6px;margin-top:4px}
+.sidebar-section:first-child{margin-top:0}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;font-size:12.5px;color:var(--text-sub);cursor:pointer;transition:all .15s;text-decoration:none}
+.sb-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.sb-item.active{background:var(--primary-dim);color:var(--primary);font-weight:600}
+.sb-item .ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-active-badge{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 6px rgba(124,92,255,.35)}
+.sb-recent{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+.sb-recent-title{font-size:9.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.4px;padding:0 12px 8px}
+.sb-recent-item{display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:6px;font-size:11.5px;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.sb-recent-item:hover{background:rgba(255,255,255,.04);color:var(--text-sub)}
+.sb-recent-item .ri-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.sb-recent-item .ri-dot.green{background:var(--success)}
+.sb-recent-item .ri-dot.yellow{background:var(--warning)}
+.sb-recent-item .ri-dot.purple{background:var(--primary)}
+
+/* ═══════ WORKSPACE (3-col) ═══════ */
+.workspace{flex:1;display:flex;overflow:hidden}
+
+/* ═══════ LEFT: COUNCIL CONVERSATION (40%) ═══════ */
+.col-council{flex:0 0 40%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--bg)}
+.council-header{padding:18px 24px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.council-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.council-title .pulse{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulseGlow 2s ease infinite}
+.council-subtitle{font-size:11.5px;color:var(--text-dim)}
+.council-area{flex:1;overflow-y:auto;padding:16px 24px;display:flex;flex-direction:column;gap:0}
+
+/* message base */
+.msg{margin-bottom:16px;animation:msgIn .35s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* user message */
+.msg-user{}
+.msg-user-body{padding:12px 16px;background:var(--primary-dim);border-radius:12px 12px 12px 4px;font-size:13px;line-height:1.65;color:var(--text);max-width:85%}
+.msg-meta{font-size:9.5px;color:var(--text-dim);margin-top:4px;padding-left:4px}
+
+/* council member message */
+.council-msg{position:relative;margin-bottom:14px}
+.council-msg-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.council-avatar{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:700}
+.council-avatar.musk{background:rgba(239,68,68,.12);color:#FCA5A5}
+.council-avatar.jobs{background:rgba(245,158,11,.12);color:#FCD34D}
+.council-avatar.yc{background:rgba(34,197,94,.12);color:#86EFAC}
+.council-avatar.cto{background:rgba(148,163,184,.12);color:#CBD5E1}
+.council-avatar.user-v{background:rgba(124,92,255,.12);color:#A78BFA}
+.council-avatar.synthesis{background:linear-gradient(135deg,var(--primary),#A78BFA);color:#fff}
+.council-name{font-size:11.5px;font-weight:700}
+.council-name.musk{color:#FCA5A5}
+.council-name.jobs{color:#FCD34D}
+.council-name.yc{color:#86EFAC}
+.council-name.cto{color:#94A3B8}
+.council-name.user-v{color:#A78BFA}
+.council-name.synthesis{color:var(--primary)}
+.council-role{font-size:10px;color:var(--text-dim);font-weight:500}
+.council-msg-body{margin-left:36px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:12.5px;line-height:1.65;color:var(--text-sub)}
+.council-msg-body p{margin-bottom:6px}
+.council-msg-body p:last-child{margin-bottom:0}
+.council-msg-body strong{color:var(--text);font-weight:600}
+.council-msg-body em{color:var(--text-sub);font-style:normal}
+.council-highlight{background:rgba(255,255,255,.04);border-left:2px solid var(--border);border-radius:0 8px 8px 0;padding:10px 14px;margin-top:8px;font-size:11.5px;line-height:1.55}
+
+/* synthesis message */
+.msg-synthesis{margin:16px 0}
+.msg-synthesis-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.msg-synthesis-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--primary),#A78BFA)}
+.msg-synthesis-title{font-size:12px;font-weight:700;color:var(--primary)}
+.msg-synthesis-body{padding:16px 20px;background:linear-gradient(135deg,rgba(124,92,255,.07),rgba(124,92,255,.02));border:1px solid rgba(124,92,255,.15);border-radius:12px;font-size:12.5px;line-height:1.65;color:var(--text-sub)}
+.msg-synthesis-body .syn-label{font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.msg-synthesis-body ol{padding-left:18px;margin:8px 0}
+.msg-synthesis-body li{margin-bottom:4px}
+
+/* typing */
+.typing{display:flex;align-items:center;gap:5px;padding:12px 18px;color:var(--text-muted);font-size:12px}
+.typing-dot{width:4px;height:4px;border-radius:50%;background:var(--primary);opacity:.4;animation:typingBounce 1.4s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{opacity:.4;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}
+
+/* composer footer */
+.composer{padding:12px 24px 16px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg)}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.textarea-wrap{flex:1}
+textarea{width:100%;min-height:38px;max-height:90px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:var(--font);resize:none;outline:none;transition:border-color .2s}
+textarea:focus{border-color:var(--primary)}
+textarea::placeholder{color:var(--text-muted)}
+.send-btn{width:38px;height:38px;border-radius:10px;background:var(--primary);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;flex-shrink:0}
+.send-btn:hover{background:#6B4AE8;transform:scale(1.04)}
+.tools-row{display:flex;gap:4px;margin-top:8px}
+.tool-btn{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:5px;font-size:11px;color:var(--text-muted);background:transparent;border:1px solid transparent;cursor:pointer;transition:all .15s}
+.tool-btn:hover{background:rgba(255,255,255,.04);color:var(--text-sub);border-color:var(--border)}
+
+/* ═══════ CENTER: IDEA CANVAS (40%) ═══════ */
+.col-canvas{flex:0 0 40%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--panel2)}
+.canvas-header{padding:18px 22px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.canvas-title{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.canvas-badge{padding:3px 10px;border-radius:6px;font-size:10.5px;font-weight:600;background:rgba(124,92,255,.12);color:var(--primary)}
+.canvas-body{flex:1;overflow-y:auto;padding:16px 20px}
+.canvas-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px 18px;margin-bottom:12px;transition:border-color .2s}
+.canvas-card:hover{border-color:var(--border-hover)}
+.cc-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.5px}
+.cc-num{width:20px;height:20px;border-radius:5px;background:var(--primary-dim);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.cc-body{font-size:12.5px;line-height:1.65;color:var(--text-sub)}
+.cc-body strong{color:var(--text);font-weight:600}
+.cc-body ul,.cc-body ol{padding-left:16px;margin:6px 0}
+.cc-body li{margin-bottom:3px}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;margin:2px;background:rgba(255,255,255,.04);color:var(--text-sub);border:1px solid var(--border)}
+.tag.green{background:var(--success-dim);color:var(--success);border-color:transparent}
+.tag.purple{background:var(--primary-dim);color:var(--primary);border-color:transparent}
+.tag.amber{background:var(--warning-dim);color:var(--warning);border-color:transparent}
+.mvp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mvp-item{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px;padding:9px 10px}
+.mvp-label{font-size:9.5px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.mvp-value{font-size:11.5px;color:var(--text-sub);line-height:1.4}
+.todo-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11.5px;color:var(--text-sub)}
+.todo-icon{font-size:11px;flex-shrink:0;width:16px;text-align:center}
+.todo-icon.done{color:var(--success)}.todo-icon.pending{color:var(--text-muted)}
+.todo-text.done{color:var(--text);text-decoration:line-through;opacity:.6}
+
+/* consensus card special style */
+.consensus-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.consensus-item{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;font-size:11.5px}
+.consensus-item.done{background:var(--success-dim);color:var(--success)}
+.consensus-item.pending{background:rgba(255,255,255,.03);color:var(--text-sub)}
+.consensus-check{font-size:11px;font-weight:700}
+
+/* ═══════ RIGHT: CONTROL PANEL (20%) ═══════ */
+.col-control{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);overflow-y:auto}
+.ctrl-header{padding:18px 16px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.ctrl-title{font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.1px}
+.ctrl-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.ctrl-section:last-of-type{border-bottom:none}
+.cs-title{font-size:10.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* Council Seats */
+.council-seats{display:flex;flex-direction:column;gap:6px}
+.seat-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.seat-row:hover{border-color:var(--border-hover)}
+.seat-avatar{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;font-weight:700}
+.seat-avatar.musk{background:rgba(239,68,68,.12);color:#FCA5A5}
+.seat-avatar.jobs{background:rgba(245,158,11,.12);color:#FCD34D}
+.seat-avatar.yc{background:rgba(34,197,94,.12);color:#86EFAC}
+.seat-avatar.cto{background:rgba(148,163,184,.12);color:#CBD5E1}
+.seat-avatar.user-v{background:rgba(124,92,255,.12);color:#A78BFA}
+.seat-info{flex:1}
+.seat-name{font-size:11.5px;font-weight:600;color:var(--text)}
+.seat-role-text{font-size:10px;color:var(--text-dim)}
+.seat-active{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 5px var(--success-glow)}
+.add-seat-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:8px;font-size:11px;color:var(--text-muted);background:rgba(255,255,255,.03);border:1px dashed var(--border);cursor:pointer;transition:all .15s}
+.add-seat-btn:hover{background:rgba(255,255,255,.05);color:var(--text-sub);border-color:rgba(124,92,255,.2)}
+
+/* Readiness */
+.readiness-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.r-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.r-label{font-size:11px;font-weight:600;color:var(--text-sub)}
+.r-pct{font-size:22px;font-weight:800;color:var(--success);font-family:var(--mono);line-height:1}
+.r-bar{width:100%;height:5px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden;margin-bottom:10px}
+.r-bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--success),#4ADE80);transition:width .8s ease}
+.r-list{display:flex;flex-direction:column;gap:5px}
+.r-row{display:flex;align-items:center;gap:6px;font-size:11px}
+.r-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.r-dot.done{background:var(--success)}.r-dot.pending{background:var(--text-muted)}
+.r-text{color:var(--text-sub)}
+.r-text.done{color:var(--text);opacity:.6;text-decoration:line-through}
+.r-hint{font-size:10px;color:var(--text-muted);margin-top:8px;padding:6px 8px;background:rgba(34,197,94,.04);border-radius:5px;text-align:center}
+
+/* Next Step */
+.next-card{background:linear-gradient(135deg,rgba(34,197,94,.06),rgba(34,197,94,.02));border:1px solid rgba(34,197,94,.12);border-radius:10px;padding:14px}
+.next-label{font-size:10px;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.next-text{font-size:12px;font-weight:600;color:var(--text);line-height:1.5;margin-bottom:10px}
+.next-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:var(--success-dim);color:var(--success);border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s}
+.next-btn:hover{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.2)}
+
+/* Actions */
+.action-btn{width:100%;padding:8px 10px;border-radius:7px;font-size:11.5px;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:5px}
+.action-btn.primary{background:var(--primary);color:#fff}
+.action-btn.primary:hover{background:#6B4AE8;transform:translateY(-1px)}
+.action-btn.ghost{background:rgba(255,255,255,.04);color:var(--text-sub);border:1px solid var(--border)}
+.action-btn.ghost:hover{background:rgba(255,255,255,.08)}
+.action-btn.locked{background:rgba(255,255,255,.03);color:var(--text-muted);border:1px solid var(--border);cursor:not-allowed}
+.action-btn.locked:hover{transform:none}
+.lock-hint{font-size:10px;color:var(--text-muted);text-align:center;margin-top:4px}
+
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 4px rgba(34,197,94,.3)}50%{box-shadow:0 0 10px rgba(34,197,94,.5)}}
+</style>
+</head>
+<body>
+
+<!-- ═══════ TOPBAR ═══════ -->
+<div class="topbar">
+  <div class="tb-brand">
+    <span class="tb-logo">[Y]</span><span class="tb-divider">|</span><span class="tb-page-name">念起</span>
+  </div>
+  <div class="tb-spacer"></div>
+  <div class="tb-idea-info">
+    <div><div class="tb-idea-label">Current Idea</div><div class="tb-idea-name">AI Project Execution System</div></div>
+  </div>
+  <div class="tb-status"><span class="status-dot"></span> Founder Council Reviewing</div>
+  <div class="tb-maturity-wrap">
+    <div class="tb-maturity-bar"><div class="tb-maturity-fill" style="width:72%"></div></div>
+    <span class="tb-maturity-pct">72%</span>
+  </div>
+  <div class="tb-actions">
+    <button class="btn btn-ghost">💾 保存草稿</button>
+    <button class="btn btn-primary">📐 生成蓝图</button>
+    <button class="btn btn-disabled">🚀 进入执行 🔒</button>
+  </div>
+</div>
+
+<!-- ═══════ BODY ═══════ -->
+<div class="body">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">NianQi</div>
+    <div class="sb-item active"><span class="ico">✨</span> 念起 <span class="sb-active-badge"></span></div>
+
+    <div class="sidebar-section">Workspace</div>
+    <div class="sb-item"><span class="ico">🏠</span> Workspace</div>
+    <div class="sb-item"><span class="ico">📁</span> Projects</div>
+    <div class="sb-item"><span class="ico">⚡</span> Features</div>
+    <div class="sb-item"><span class="ico">👥</span> Teams</div>
+
+    <div class="sidebar-section">Resources</div>
+    <div class="sb-item"><span class="ico">🧠</span> Skills</div>
+    <div class="sb-item"><span class="ico">📦</span> Outputs</div>
+
+    <div class="sidebar-section">System</div>
+    <div class="sb-item"><span class="ico">⚙</span> Settings</div>
+
+    <div class="sb-recent">
+      <div class="sb-recent-title">最近念头</div>
+      <div class="sb-recent-item"><span class="ri-dot green"></span> AI Project Execution</div>
+      <div class="sb-recent-item"><span class="ri-dot yellow"></span> 一念官网</div>
+      <div class="sb-recent-item"><span class="ri-dot purple"></span> Workflow Studio</div>
+      <div class="sb-recent-item"><span class="ri-dot green"></span> 客户项目 A</div>
+    </div>
+  </div>
+
+  <!-- ═══════ THREE-COLUMN WORKSPACE ═══════ -->
+  <div class="workspace">
+
+    <!-- ─── LEFT: FOUNDER COUNCIL CONVERSATION (40%) ─── -->
+    <div class="col-council">
+      <div class="council-header">
+        <div class="council-title"><span class="pulse"></span> Founder Council</div>
+        <div class="council-subtitle">持续共创，让想法长出来</div>
+      </div>
+
+      <div class="council-area">
+
+        <!-- User input -->
+        <div class="msg msg-user">
+          <div class="msg-user-body">我想做一个帮个人推进多个项目的 AI 系统</div>
+          <div class="msg-meta">You · 刚刚</div>
+        </div>
+
+        <!-- YINIAN intro -->
+        <div class="council-msg">
+          <div class="council-msg-header">
+            <div class="council-avatar synthesis">Y</div>
+            <div>
+              <div class="council-name synthesis">YINIAN</div>
+              <div class="council-role">Council Host</div>
+            </div>
+          </div>
+          <div class="council-msg-body">
+            <p>方向不错。</p>
+            <p>我已召集 <strong>Founder Council</strong>，我们从战略、产品、市场、执行、用户五个角度评估它。</p>
+          </div>
+        </div>
+
+        <!-- Musk -->
+        <div class="council-msg">
+          <div class="council-msg-header">
+            <div class="council-avatar musk">⚡</div>
+            <div>
+              <div class="council-name musk">马斯克</div>
+              <div class="council-role">First Principles · 战略</div>
+            </div>
+          </div>
+          <div class="council-msg-body">
+            <p>这只是效率工具升级，还是 <strong>10x 新物种</strong>？</p>
+            <p>如果只是任务管理 + AI，没有意义。</p>
+            <div class="council-highlight"><em>护城河在哪？为什么是现在？</em></div>
+          </div>
+        </div>
+
+        <!-- Jobs -->
+        <div class="council-msg">
+          <div class="council-msg-header">
+            <div class="council-avatar jobs">🎨</div>
+            <div>
+              <div class="council-name jobs">Jobs</div>
+              <div class="council-role">Product Experience · 体验</div>
+            </div>
+          </div>
+          <div class="council-msg-body">
+            <p>先别谈系统。</p>
+            <p>用户第一次打开它时，会不会觉得：</p>
+            <div class="council-highlight"><em>"这就是我一直想要的东西。"</em></div>
+            <p>首屏体验必须极强。否则没人回来第二次。</p>
+          </div>
+        </div>
+
+        <!-- YC -->
+        <div class="council-msg">
+          <div class="council-msg-header">
+            <div class="council-avatar yc">🚀</div>
+            <div>
+              <div class="council-name yc">YC Partner</div>
+              <div class="council-role">Market Fit · 市场</div>
+            </div>
+          </div>
+          <div class="council-msg-body">
+            <p>谁会第一周就愿意使用？</p>
+            <p><strong>独立开发者？</strong> 创业者？PM？</p>
+            <p>目标用户越窄越好。先服务好一个人群，再扩张。</p>
+          </div>
+        </div>
+
+        <!-- CTO -->
+        <div class="council-msg">
+          <div class="council-msg-header">
+            <div class="council-avatar cto">🛠</div>
+            <div>
+              <div class="council-name cto">CTO</div>
+              <div class="council-role">Execution Engineering · 执行</div>
+            </div>
+          </div>
+          <div class="council-msg-body">
+            <p>2 周内 MVP 能否完成？若不能，就过重了。</p>
+            <p>P0 范围：念起入口 + Workspace 首页 + Projects 卡片 + Need Direction。</p>
+            <p>技术选型建议先简单后复杂，<strong>能跑起来比完美更重要</strong>。</p>
+          </div>
+        </div>
+
+        <!-- User Voice -->
+        <div class="council-msg">
+          <div class="council-msg-header">
+            <div class="council-avatar user-v">👤</div>
+            <div>
+              <div class="council-name user-v">User</div>
+              <div class="council-role">Real Needs · 真实需求</div>
+            </div>
+          </div>
+          <div class="council-msg-body">
+            <p>我最想知道：</p>
+            <div class="council-highlight"><em>今天我该做什么，哪些项目被推进了。</em></div>
+            <p>别给我看一堆图表和指标。给我<strong>下一步行动</strong>。</p>
+          </div>
+        </div>
+
+        <!-- YINIAN Synthesis -->
+        <div class="msg msg-synthesis">
+          <div class="msg-synthesis-header">
+            <div class="msg-synthesis-icon">Y</div>
+            <div class="msg-synthesis-title">YINIAN Synthesis · 圆桌共识</div>
+          </div>
+          <div class="msg-synthesis-body">
+            <div class="syn-label">Founder Council 当前共识：</div>
+            <ol>
+              <li><strong>用户价值明确</strong> — 痛点真实存在（Musk+User）</li>
+              <li><strong>高频使用场景成立</strong> — 每日打开有理由（User）</li>
+              <li><strong>首屏体验必须极强</strong> — 否则流失（Jobs）</li>
+              <li><strong>不做通用任务管理器</strong> — 找差异化定位（Musk）</li>
+              <li><strong>MVP 可执行</strong> — 2 周内可上线（CTO）</li>
+              <li><strong>目标用户先从独立开发者开始</strong> — 窄而深（YC）</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Typing -->
+        <div class="typing">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+          <span>Council 正在讨论...</span>
+        </div>
+
+      </div><!-- end council-area -->
+
+      <div class="composer">
+        <div class="input-row">
+          <div class="textarea-wrap">
+            <textarea placeholder="继续输入你的想法..." rows="1"></textarea>
+          </div>
+          <button class="send-btn">↵</button>
+        </div>
+        <div class="tools-row">
+          <button class="tool-btn">🔵 召集圆桌讨论</button>
+          <button class="tool-btn">⚡ 让马斯克挑战</button>
+          <button class="tool-btn">📋 总结当前方向</button>
+          <button class="tool-btn">📐 生成蓝图草案</button>
+        </div>
+      </div>
+    </div><!-- end col-council -->
+
+    <!-- ─── CENTER: IDEA CANVAS (40%) ─── -->
+    <div class="col-canvas">
+      <div class="canvas-header">
+        <div class="canvas-title">📐 Idea Canvas</div>
+        <span class="canvas-badge">实时沉淀</span>
+      </div>
+      <div class="canvas-body">
+
+        <!-- ① 当前念头 -->
+        <div class="canvas-card">
+          <div class="cc-header"><span class="cc-num">①</span> 当前念头</div>
+          <div class="cc-body" style="font-size:13px;font-weight:500;color:var(--text);line-height:1.5">
+            帮个人推进多个项目的 AI 系统
+          </div>
+        </div>
+
+        <!-- ② Founder Council 共识 -->
+        <div class="canvas-card">
+          <div class="cc-header"><span class="cc-num">②</span> Founder Council 共识</div>
+          <div class="cc-body">
+            <div class="consensus-grid">
+              <div class="consensus-item done"><span class="consensus-check">✓</span> 用户价值明确</div>
+              <div class="consensus-item done"><span class="consensus-check">✓</span> 高频使用场景成立</div>
+              <div class="consensus-item done"><span class="consensus-check">✓</span> 首屏体验必须极强</div>
+              <div class="consensus-item done"><span class="consensus-check">✓</span> 不做任务管理器</div>
+              <div class="consensus-item done"><span class="consensus-check">✓</span> MVP 可执行</div>
+              <div class="consensus-item pending"><span class="consensus-check">△</span> 目标用户先从独立开发者开始</div>
+              <div class="consensus-item pending"><span class="consensus-check">△</span> 差异化需强化</div>
+              <div class="consensus-item pending"><span class="consensus-check">△</span> 商业模式待定</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ③ 产品形态假设 -->
+        <div class="canvas-card">
+          <div class="cc-header"><span class="cc-num">③</span> 产品形态假设</div>
+          <div class="cc-body">
+            <div style="font-weight:600;color:var(--text);margin-bottom:8px">Personal AI Project Execution System</div>
+            <div style="margin-bottom:6px"><strong>核心体验：</strong>用户每天打开后直接看到：</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+              <span class="tag green">📋 项目推进状态</span>
+              <span class="tag green">🚧 卡住的地方</span>
+              <span class="tag purple">🤖 AI 下一步动作</span>
+              <span class="tag purple">🤔 需自己判断的事</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ④ MVP 草案 -->
+        <div class="canvas-card">
+          <div class="cc-header"><span class="cc-num">④</span> MVP 草案</div>
+          <div class="cc-body">
+            <div style="margin-bottom:10px"><strong style="color:var(--success)">P0</strong> — 进入执行的最小集</div>
+            <div class="mvp-grid">
+              <div class="mvp-item"><div class="mvp-label">入口</div><div class="mvp-value">念起入口</div></div>
+              <div class="mvp-item"><div class="mvp-label">首页</div><div class="mvp-value">Workspace 首页</div></div>
+              <div class="mvp-item"><div class="mvp-label">卡片</div><div class="mvp-value">Projects Cards</div></div>
+              <div class="mvp-item"><div class="mvp-label">决策</div><div class="mvp-value">Need Your Direction</div></div>
+              <div class="mvp-item"><div class="mvp-label">AI 动作</div><div class="mvp-value">AI Next Moves</div></div>
+            </div>
+            <div style="margin-top:12px;margin-bottom:6px"><strong style="color:var(--warning)">P1</strong> — 增强能力</div>
+            <div class="mvp-grid">
+              <div class="mvp-item"><div class="mvp-label">拆解</div><div class="mvp-value">Feature Workbench</div></div>
+              <div class="mvp-item"><div class="mvp-label">库</div><div class="mvp-value">Skill Library</div></div>
+              <div class="mvp-item"><div class="mvp-label">生成</div><div class="mvp-value">自动蓝图</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⑤ 待确认问题 -->
+        <div class="canvas-card">
+          <div class="cc-header"><span class="cc-num">⑤</span> 待确认问题</div>
+          <div class="cc-body">
+            <div class="todo-row"><span class="todo-icon pending">△</span><span class="todo-text">第一版自用还是开放用户？</span></div>
+            <div class="todo-row"><span class="todo-icon pending">△</span><span class="todo-text">是否先聚焦代码项目？</span></div>
+            <div class="todo-row"><span class="todo-icon pending">△</span><span class="todo-text">如何形成每日打开习惯？</span></div>
+            <div class="todo-row"><span class="todo-icon pending">△</span><span class="todo-text">差异化 vs Notion/Linear？</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- end col-canvas -->
+
+    <!-- ─── RIGHT: CONTROL PANEL (20%) ─── -->
+    <div class="col-control">
+      <div class="ctrl-header"><span class="ctrl-title">🚀 孵化控制</span></div>
+
+      <!-- ① Founder Council Seats -->
+      <div class="ctrl-section">
+        <div class="cs-title">① Founder Council Seats</div>
+        <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:10px">已加入本轮讨论：</div>
+        <div class="council-seats">
+          <div class="seat-row">
+            <div class="seat-avatar musk">⚡</div>
+            <div class="seat-info"><div class="seat-name">马斯克</div><div class="seat-role-text">First Principles · 战略</div></div>
+            <div class="seat-active"></div>
+          </div>
+          <div class="seat-row">
+            <div class="seat-avatar jobs">🎨</div>
+            <div class="seat-info"><div class="seat-name">Jobs</div><div class="seat-role-text">Product Experience · 体验</div></div>
+            <div class="seat-active"></div>
+          </div>
+          <div class="seat-row">
+            <div class="seat-avatar yc">🚀</div>
+            <div class="seat-info"><div class="seat-name">YC Partner</div><div class="seat-role-text">Market Fit · 市场</div></div>
+            <div class="seat-active"></div>
+          </div>
+          <div class="seat-row">
+            <div class="seat-avatar cto">🛠</div>
+            <div class="seat-info"><div class="seat-name">CTO</div><div class="seat-role-text">Execution Engineering · 执行</div></div>
+            <div class="seat-active"></div>
+          </div>
+          <div class="seat-row">
+            <div class="seat-avatar user-v">👤</div>
+            <div class="seat-info"><div class="seat-name">User</div><div class="seat-role-text">Real Needs · 真实需求</div></div>
+            <div class="seat-active"></div>
+          </div>
+          <div class="add-seat-btn">＋ 添加角色</div>
+        </div>
+      </div>
+
+      <!-- ② Blueprint Readiness -->
+      <div class="ctrl-section">
+        <div class="cs-title">② Blueprint Readiness</div>
+        <div class="readiness-card">
+          <div class="r-top">
+            <span class="r-label">蓝图成熟度</span>
+            <span class="r-pct">72%</span>
+          </div>
+          <div class="r-bar"><div class="r-bar-fill" style="width:72%"></div></div>
+          <div class="r-list">
+            <div class="r-row"><span class="r-dot done"></span><span class="r-text done">痛点明确</span></div>
+            <div class="r-row"><span class="r-dot done"></span><span class="r-text done">MVP 方向清晰</span></div>
+            <div class="r-row"><span class="r-dot done"></span><span class="r-text done">使用场景成立</span></div>
+            <div class="r-row"><span class="r-dot pending"></span><span class="r-text">商业模式待确认</span></div>
+            <div class="r-row"><span class="r-dot pending"></span><span class="r-text">差异化待强化</span></div>
+            <div class="r-row"><span class="r-dot pending"></span><span class="r-text">获客路径待验证</span></div>
+          </div>
+          <div class="r-hint">达到 80% 后可进入蓝图</div>
+        </div>
+      </div>
+
+      <!-- ③ Suggested Next Step -->
+      <div class="ctrl-section">
+        <div class="cs-title">③ Suggested Next Step</div>
+        <div class="next-card">
+          <div class="next-label">建议下一步讨论</div>
+          <div class="next-text">用户为什么愿意<strong>每天打开</strong>它？</div>
+          <div class="next-btn">开始圆桌讨论 →</div>
+        </div>
+      </div>
+
+      <!-- ④ Actions -->
+      <div class="ctrl-section">
+        <div class="cs-title">④ Actions</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">当前阶段：孵化中</div>
+        <button class="action-btn primary">🎨 让 Jobs 优化首屏体验</button>
+        <button class="action-btn ghost">🚀 让 YC 判断 PMF</button>
+        <button class="action-btn ghost">🛠 让 CTO 压缩 MVP</button>
+        <button class="action-btn primary" style="margin-top:8px">📐 生成蓝图草案</button>
+        <button class="action-btn locked">📁 创建 Project 🔒</button>
+        <div class="lock-hint">还需明确 3 个关键问题</div>
+      </div>
+
+    </div><!-- end col-control -->
+
+  </div><!-- end workspace -->
+
+</div><!-- end body -->
+
+<script>
+const ta=document.querySelector('textarea');
+ta.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,90)+'px'});
+document.querySelector('.send-btn').addEventListener('mouseenter',function(){this.style.transform='scale(1.06)'});
+document.querySelector('.send-btn').addEventListener('mouseleave',function(){this.style.transform='scale(1)'});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  color-scheme: dark;
+
+  /* Theme selection */
+  --theme-name: "trae-dark";
+
+  /* App surface aliases */
+  --bg: var(--bg-base-secondary);
+  --bg-sidebar: var(--bg-base-default);
+  --bg-topbar: var(--bg-base-secondary);
+  --bg-panel: var(--bg-base-default);
+  --bg-card: var(--bg-base-default);
+  --bg-input: var(--bg-base-default);
+  --bg-hover: var(--bg-base-default);
+
+  --panel: color-mix(in srgb, var(--bg-base-secondary) 94%, var(--bg-base-default));
+  --panel-alt: color-mix(in srgb, var(--bg-base-tertiary) 88%, var(--bg-base-secondary));
+  --panel-alt-hover: color-mix(in srgb, var(--bg-overlay-l3) 86%, transparent);
+  --panel-alt-border: color-mix(in srgb, var(--border-neutral-l2) 55%, transparent);
+  --panel-alt-subtle: color-mix(in srgb, var(--bg-overlay-l1) 88%, transparent);
+
+  /* Text aliases */
+  --text: var(--token-text-default);
+  --text-sub: var(--token-text-secondary);
+  --text-dim: var(--token-text-tertiary);
+  --text-inverse: var(--token-text-onbrand);
+
+  --text-primary: var(--token-text-default);
+  --text-secondary: var(--token-text-secondary);
+  --text-muted: var(--token-text-secondary);
+  --text-disabled: var(--token-text-disabled);
+
+  /* Border aliases */
+  --border: color-mix(in srgb, var(--border-neutral-l1) 55%, transparent);
+  --border-soft: color-mix(in srgb, var(--border-neutral-l1) 40%, transparent);
+  --border-default: color-mix(in srgb, var(--border-neutral-l2) 52%, transparent);
+  --border-strong: color-mix(in srgb, var(--border-neutral-l3) 68%, transparent);
+  --border-hover: var(--border-brand);
+
+  /* Brand and semantic aliases */
+  --primary: var(--bg-brand);
+  --primary-hover: var(--bg-brand-hover);
+  --primary-border: var(--border-brand);
+  --primary-dim: var(--bg-brand-popup);
+  --primary-subtle: var(--bg-brand-popup);
+
+  --accent-primary: var(--bg-brand);
+  --accent-primary-hover: var(--bg-brand-hover);
+  --accent-soft: var(--bg-brand-popup);
+
+  --success: var(--status-success-default);
+  --warning: var(--status-warning-default);
+  --danger: var(--status-error-default);
+  --info: var(--status-primary-default);
+  --logo: var(--text-brand);
+
+  /* Radius compatibility for existing components */
+  --radius: var(--radius-8);
+  --radius-sm: var(--radius-4);
+  --radius-md: var(--radius-8);
+  --radius-lg: var(--radius-10);
+  --radius-xl: var(--radius-10);
+
+  /* Layout */
+  --header-height: 56px;
+  --sidebar-width: 240px;
+  --right-rail-width: 320px;
+  --inspector-width: 360px;
+  --container-padding: 2rem;
+  --breakpoint-2xl: 1400px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-normal: 180ms;
+  --duration-slow: 300ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Elevation */
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.14), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-card-hover: 0 14px 36px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 10px 25px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(0, 0, 0, 0.22);
+  --shadow-accent: 0 0 0 1px var(--bg-brand-popup), 0 10px 24px rgba(50, 240, 140, 0.18);
+}

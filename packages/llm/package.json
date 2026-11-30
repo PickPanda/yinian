@@ -1,0 +1,13 @@
+{
+  "name": "@workflow/llm",
+  "description": "LLM 驱动层",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "bun run src/index.ts"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,71 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build output
+dist
+**/dist
+build
+**/build
+out
+
+# Generated files
+**/routeTree.gen.ts
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# TanStack Start dev cache
+**/.tanstack/tmp
+.tanstack
+
+# Yinian runtime data (user-specific chats, memory, artifacts)
+.yinian/
+.workflow/
+
+# Python worker caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun-debug.log*
+
+# Test / coverage
+coverage
+**/coverage
+.nyc_output
+*.lcov
+
+# TypeScript / build caches
+*.tsbuildinfo
+.cache
+**/.cache
+.turbo
+.vite
+**/.vite
+
+# IDE / editor
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+*.swo

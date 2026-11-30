@@ -1,0 +1,12 @@
+{
+  "name": "@workflow/workspace",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@workflow/protocol": "workspace:*",
+    "yaml": "^2.8.3"
+  }
+}

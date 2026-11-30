@@ -1,0 +1,13 @@
+{
+  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "extends": ["@yinian/config/biome/base"],
+  "files": {
+    "ignore": [
+      "**/dist/**",
+      "**/routeTree.gen.ts",
+      "**/node_modules/**",
+      "**/.yinian/**",
+      "**/.workflow/**"
+    ]
+  }
+}

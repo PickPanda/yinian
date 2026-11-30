@@ -1,0 +1,16 @@
+{
+  "name": "@workflow/engine",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@workflow/protocol": "workspace:*",
+    "@workflow/workspace": "workspace:*",
+    "@workflow/llm": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "@yinian/config/tsconfig/node",
+  "compilerOptions": {
+    "outDir": "dist",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}
